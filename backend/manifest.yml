@@ -1,0 +1,36 @@
+name: CarrotCatalog
+description: A comprehensive catalog of carrot varieties, built with Manifest.
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - { name: name, validation: { required: true } }
+      - { name: email, type: email, validation: { required: true, unique: true } }
+      - { name: avatar, type: image, options: { sizes: { thumbnail: { width: 100, height: 100 } } } }
+      - { name: role, type: choice, options: { values: [admin, user], default: user } }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [read, update]
+        condition: "user.id === id"
+
+  CarrotVariety:
+    properties:
+      - { name: name, validation: { required: true } }
+      - { name: description, type: text }
+      - { name: color, type: choice, options: { values: [Orange, Purple, Yellow, White, Red], default: Orange } }
+      - { name: daysToMaturity, type: number, validation: { min: 30, max: 120 } }
+      - { name: image, type: image, options: { sizes: { medium: { width: 400, height: 300 } } } }
+      - { name: origin, type: string }
+    belongsTo:
+      - { name: owner, entity: User }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [create, read]
+      - role: user
+        permissions: [update, delete]
+        condition: "user.id === owner.id"
